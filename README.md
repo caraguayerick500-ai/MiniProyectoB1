@@ -43,45 +43,6 @@ Además, se validan los siguientes errores:
 - **Caracteres no soportados** por cada método.
 ---
  
-## Marco teórico
- 
-### Función de orden superior (HOF)
-Es una función que **recibe otra función como parámetro** y/o **devuelve una función** como resultado. En Scala las funciones son *ciudadanos de primera clase*: se pueden guardar en variables, pasar como argumentos y retornar.
- 
-```scala
-// El tercer parámetro es una FUNCIÓN que recibe (Char, Int) y devuelve Char
-def procesarMensaje(mensaje: String, clave: Int, cifrado: (Char, Int) => Char): Try[String]
-```
- 
-### `map` sobre colecciones inmutables
-`map` aplica una función a **cada elemento** de una colección y devuelve una **nueva** colección, sin modificar la original. Un `String` en Scala se comporta como una colección de `Char`:
- 
-```scala
-"AD".map(c => (c + 1).toChar)   // "BE"
-```
- 
-### `Try`, `Success` y `Failure`
-`Try[T]` representa un cálculo que puede salir bien (`Success(valor)`) o fallar (`Failure(excepción)`). Así los errores se manejan como **valores**, sin interrumpir el programa:
- 
-```scala
-Try(10 / 0) match {
-  case Success(v) => println(v)
-  case Failure(e) => println(s"Error: ${e.getMessage}")
-}
-```
- 
-### Operador XOR (`^`)
-Compara dos números bit a bit: el resultado es `1` si los bits son **distintos** y `0` si son **iguales**.
- 
-| A | B | A ⊕ B |
-|:-:|:-:|:-:|
-| 0 | 0 | 0 |
-| 0 | 1 | 1 |
-| 1 | 0 | 1 |
-| 1 | 1 | 0 |
-
----
- 
 ## Actividad 1: Implementación de funciones
  
 ### 1.1 Función de orden superior `procesarMensaje`
@@ -89,12 +50,13 @@ Compara dos números bit a bit: el resultado es `1` si los bits son **distintos*
 ```scala
 import scala.util.{Try, Success, Failure}
  
-def procesarMensaje(mensaje: String, clave: Int, cifrado: (Char, Int) => Char): Try[String] =
-  Try {
-    if (mensaje == null || mensaje.isEmpty)
-      throw new IllegalArgumentException("El mensaje no puede ser nulo ni vacio")
-    mensaje.map(c => cifrado(c, clave))
+def procesarMensaje(mensaje: String, clave: Int, cifrado: (Char, Int) => Char): Try[String] = {
+  if (mensaje == null || mensaje.isEmpty) {
+    Failure(new IllegalArgumentException("El mensaje no puede ser nulo ni vacio"))
+  } else {
+    Try(mensaje.map(c => cifrado(c, clave))) // captura errores lanzados por la estrategia
   }
+}
 ```
  
 **Explicación:**
@@ -105,8 +67,12 @@ def procesarMensaje(mensaje: String, clave: Int, cifrado: (Char, Int) => Char): 
 | `clave: Int` | Valor numérico de la clave |
 | `cifrado: (Char, Int) => Char` | **Función recibida como parámetro** (estrategia) |
 | `mensaje.map(...)` | Aplica la estrategia a **cada carácter** y genera un nuevo `String` |
-| `Try { ... }` | Captura cualquier excepción lanzada dentro (validaciones del mensaje **y** de la estrategia) |
+| `Failure(...)` | Si el mensaje es nulo o vacío, se devuelve el error **directamente**, sin lanzar excepción |
+| `Try(...)` | Ejecuta el `map` y captura las excepciones que lance la estrategia (clave inválida o carácter no soportado) |
 | `Try[String]` | El resultado es `Success(texto)` o `Failure(error)` |
+ 
+**¿Por qué se combinan `Failure` y `Try`?**
+La validación del mensaje se hace dentro de `procesarMensaje`, así que se puede devolver `Failure` directamente. En cambio, los errores de la clave y de los caracteres ocurren **dentro de la función de cifrado**, cuyo tipo debe ser `(Char, Int) => Char`, como pide el enunciado. Esa función tiene que devolver un `Char` y no puede devolver `Failure`, así que lanza una excepción con `throw`. Por eso el `map` va envuelto en `Try`: así esa excepción se convierte en `Failure` y el programa no se detiene.
  
 ### 1.2 Estrategia César
  
