@@ -72,6 +72,7 @@ def procesarMensaje(mensaje: String, clave: Int, cifrado: (Char, Int) => Char): 
 | `Try[String]` | El resultado es `Success(texto)` o `Failure(error)` |
  
 **¿Por qué se combinan `Failure` y `Try`?**
+
 La validación del mensaje se hace dentro de `procesarMensaje`, así que se puede devolver `Failure` directamente. En cambio, los errores de la clave y de los caracteres ocurren **dentro de la función de cifrado**, cuyo tipo debe ser `(Char, Int) => Char`, como pide el enunciado. Esa función tiene que devolver un `Char` y no puede devolver `Failure`, así que lanza una excepción con `throw`. Por eso el `map` va envuelto en `Try`: así esa excepción se convierte en `Failure` y el programa no se detiene.
  
 ### 1.2 Estrategia César
@@ -117,14 +118,6 @@ val xor: (Char, Int) => Char = (c, k) => {
 | Caracteres permitidos | Letras mayúsculas `A–Z` | ASCII imprimible (32–126) |
 | Resultado permitido | Siempre `A–Z` | Debe ser ASCII imprimible |
  
-### 1.5 Función para mostrar resultados
- 
-```scala
-def mostrar(descripcion: String, resultado: Try[String]): Unit = resultado match {
-  case Success(texto) => println(s"[OK]    $descripcion -> $texto")
-  case Failure(error) => println(s"[ERROR] $descripcion -> ${error.getMessage}")
-}
-```
  
 ---
  
@@ -137,6 +130,8 @@ def mostrar(descripcion: String, resultado: Try[String]): Unit = resultado match
 | A | 0 | (0 + 1) mod 26 = 1 | **B** |
 | D | 3 | (3 + 1) mod 26 = 4 | **E** |
  
+ <img width="1622" height="586" alt="image" src="https://github.com/user-attachments/assets/292927f5-121a-4a63-a296-79ca8cb8e2fe" />
+
 **Resultado:** `"BE"` 
  
 ### 2.1 Caso César
@@ -209,7 +204,9 @@ mostrar("Volver a aplicar XOR con k = 5", xorDescifrado)
 | a | 97 | 97 ⊕ 5 | 100 | **d** |
 | l | 108 | 108 ⊕ 5 | 105 | **i** |
 | a | 97 | 97 ⊕ 5 | 100 | **d** |
- 
+
+ <img width="1526" height="346" alt="image" src="https://github.com/user-attachments/assets/3027a3f9-dc94-4c7f-ad49-50bd5e0ee917" />
+
 **Resultado:** `"scala"` → `"vfdid"`
  
 **Volver a aplicar XOR con la misma clave (k = 5):**
@@ -277,11 +274,6 @@ Salida obtenida en consola:
 [ERROR] XOR con caracter no ASCII -> Caracter no soportado por XOR: 'é' (codigo 233)
 [ERROR] XOR con resultado no imprimible (k = 100) -> 's' ^ 100 = 23 no es un caracter imprimible
 ```
- 
-📸 **Captura de la ejecución:**
- 
-<!-- Reemplaza con tu captura real: guarda la imagen en la carpeta img/ -->
-![Ejecución del programa](img/ejecucion.png)
  
 **Resumen:**
  
@@ -389,25 +381,7 @@ Ventajas:
 - El **tipado estático** de Scala garantiza en tiempo de compilación que las funciones pasadas como argumento tengan la firma correcta.
 ---
  
-## Cómo ejecutar el proyecto
- 
-**Requisitos:** JDK 11 o superior y [sbt](https://www.scala-sbt.org/) (o IntelliJ IDEA con el plugin de Scala).
- 
-```bash
-git clone https://github.com/TU_USUARIO/hof-criptografia-scala.git
-cd hof-criptografia-scala
-sbt run
-```
- 
-También se puede ejecutar con [Scala CLI](https://scala-cli.virtuslab.org/):
- 
-```bash
-scala-cli run src/main/scala/Main.scala
-```
- 
----
- 
-## 📖 Referencias
+## Referencias
  
 - Scala Documentation. *Higher-Order Functions*. https://docs.scala-lang.org/tour/higher-order-functions.html
 - Chiusano, P., & Bjarnason, R. (2014). *Functional Programming in Scala*. Manning Publications.
