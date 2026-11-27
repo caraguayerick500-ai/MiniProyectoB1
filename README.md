@@ -123,7 +123,7 @@ val xor: (Char, Int) => Char = (c, k) => {
  
 ## Actividad 2: Pruebas de cifrado y descifrado
  
-### Ejemplo del enunciado: "AD" con k = 1
+### Ejemplo 1: "AD" con k = 1
  
 | Letra | Posición | (pos + 1) mod 26 | Resultado |
 |:-:|:-:|:-:|:-:|
@@ -134,16 +134,15 @@ val xor: (Char, Int) => Char = (c, k) => {
 
 **Resultado:** `"BE"` 
  
-### 2.1 Caso César
+### Ejemplo 2:
  
 ```scala
-val cesarCifrado    = procesarMensaje("FUNCIONAL", 3, cesar)
+val cesarCifrado = procesarMensaje("FUNCIONAL", 3, cesar)
 val cesarDescifrado = cesarCifrado.flatMap(texto => procesarMensaje(texto, -3, cesar))
-mostrar("Cifrar \"FUNCIONAL\" con k = 3", cesarCifrado)
-mostrar("Descifrar con k = -3", cesarDescifrado)
 ```
+<img width="1480" height="65" alt="image" src="https://github.com/user-attachments/assets/fffbd060-5cbd-431a-8361-d5d6be4554ee" />
  
-> Se usa `flatMap` para encadenar: el descifrado solo se ejecuta si el cifrado fue `Success`.
+Se usa `flatMap` para encadenar: el descifrado solo se ejecuta si el cifrado fue `Success`.
  
 **Cifrado (k = 3):**
  
@@ -182,10 +181,10 @@ mostrar("Descifrar con k = -3", cesarDescifrado)
 ```scala
 val xorCifrado    = procesarMensaje("scala", 5, xor)
 val xorDescifrado = xorCifrado.flatMap(texto => procesarMensaje(texto, 5, xor))
-mostrar("Cifrar \"scala\" con k = 5", xorCifrado)
-mostrar("Volver a aplicar XOR con k = 5", xorDescifrado)
 ```
- 
+<img width="1417" height="62" alt="image" src="https://github.com/user-attachments/assets/aea1c985-bea3-4cd9-b8cf-60e046ba167d" />
+
+
 **Paso detallado para la letra `'s'`:**
  
 ```
@@ -227,16 +226,8 @@ mostrar("Volver a aplicar XOR con k = 5", xorDescifrado)
  
 Se forzaron fallos para demostrar que el programa **no se detiene**: cada error queda capturado dentro de un `Failure` y se muestra un mensaje claro.
  
-```scala
-mostrar("Mensaje vacio", procesarMensaje("", 3, cesar))
-mostrar("Mensaje nulo", procesarMensaje(null, 3, cesar))
-mostrar("Cesar con clave muy grande (k = 30)", procesarMensaje("FUNCIONAL", 30, cesar))
-mostrar("Cesar con caracter especial", procesarMensaje("HOLA@", 3, cesar))
-mostrar("XOR con clave excesivamente grande (k = 500)", procesarMensaje("scala", 500, xor))
-mostrar("XOR con caracter no ASCII", procesarMensaje("cafeé", 5, xor))
-mostrar("XOR con resultado no imprimible (k = 100)", procesarMensaje("scala", 100, xor))
-```
- 
+<img width="1746" height="226" alt="image" src="https://github.com/user-attachments/assets/3c23f676-92f1-424d-afef-513be18c0800" />
+
 | # | Prueba | Tipo de error | Mensaje capturado |
 |:-:|---|---|---|
 | 1 | `""` | Cadena vacía | El mensaje no puede ser nulo ni vacio |
@@ -246,49 +237,8 @@ mostrar("XOR con resultado no imprimible (k = 100)", procesarMensaje("scala", 10
 | 5 | XOR, `k = 500` | Clave excesivamente grande | Clave XOR invalida (500). Debe estar entre 0 y 127 |
 | 6 | XOR, `"cafeé"` | Carácter no soportado | Caracter no soportado por XOR: 'é' (codigo 233) |
 | 7 | XOR, `k = 100` | Resultado no imprimible | 's' ^ 100 = 23 no es un caracter imprimible |
- 
----
- 
-## Resultados de la ejecución
- 
-Salida obtenida en consola:
- 
-```
-===== EJEMPLO DEL ENUNCIADO =====
-[OK]    Cesar "AD" con k = 1 -> BE
- 
-===== CASO CESAR =====
-[OK]    Cifrar "FUNCIONAL" con k = 3 -> IXQFLRQDO
-[OK]    Descifrar con k = -3 -> FUNCIONAL
- 
-===== CASO XOR =====
-[OK]    Cifrar "scala" con k = 5 -> vfdid
-[OK]    Volver a aplicar XOR con k = 5 -> scala
- 
-===== MANEJO DE ERRORES =====
-[ERROR] Mensaje vacio -> El mensaje no puede ser nulo ni vacio
-[ERROR] Mensaje nulo -> El mensaje no puede ser nulo ni vacio
-[ERROR] Cesar con clave muy grande (k = 30) -> Clave Cesar invalida (30). Debe estar entre -25 y 25
-[ERROR] Cesar con caracter especial -> Caracter no soportado por Cesar: '@'. Solo se permiten letras A-Z
-[ERROR] XOR con clave excesivamente grande (k = 500) -> Clave XOR invalida (500). Debe estar entre 0 y 127
-[ERROR] XOR con caracter no ASCII -> Caracter no soportado por XOR: 'é' (codigo 233)
-[ERROR] XOR con resultado no imprimible (k = 100) -> 's' ^ 100 = 23 no es un caracter imprimible
-```
- 
-**Resumen:**
- 
-| Caso | Entrada | Clave | Salida | Estado |
-|---|---|:-:|---|:-:|
-| Ejemplo | `AD` | 1 | `BE` | ✅ |
-| César – cifrar | `FUNCIONAL` | 3 | `IXQFLRQDO` | ✅ |
-| César – descifrar | `IXQFLRQDO` | −3 | `FUNCIONAL` | ✅ |
-| XOR – cifrar | `scala` | 5 | `vfdid` | ✅ |
-| XOR – descifrar | `vfdid` | 5 | `scala` | ✅ |
-| Errores (7 pruebas) | — | — | Capturados con `Failure` | ✅ |
- 
----
- 
-## 💭 Preguntas para reflexionar
+
+## Preguntas para reflexionar
  
 ### 1. ¿Por qué el método XOR es su propia función inversa utilizando el mismo operador `^`, mientras que el César requiere invertir el signo de la clave?
  
@@ -298,10 +248,6 @@ Por las **propiedades del operador XOR**:
 - `a ⊕ 0 = a` (XOR con cero no cambia nada)
 - Es **asociativo**
 Entonces, al aplicar XOR dos veces con la misma clave:
- 
-```
-(x ⊕ k) ⊕ k = x ⊕ (k ⊕ k) = x ⊕ 0 = x
-```
  
 A nivel de bits, XOR **invierte** los bits donde la clave tiene `1`; aplicarlo otra vez los vuelve a invertir y quedan como al inicio. Por eso la misma función sirve para cifrar y descifrar:
  
@@ -335,7 +281,7 @@ procesarMensaje("IXQFLRQDO", -3, cesar)  // Success("FUNCIONAL")  ✓
 Comparación en Scala:
  
 ```scala
-// Con map (usado en el proyecto)
+// Con map
 mensaje.map(c => cifrado(c, clave))
  
 // Con bucle tradicional
@@ -353,15 +299,14 @@ Con `map` el código es más corto, más legible y no tiene estado mutable, lo q
 En Scala el parámetro de la HOF tiene un **tipo exacto**: `(Char, Int) => Char`. El compilador verifica **antes de ejecutar** que cualquier función que se pase cumpla ese contrato:
  
 ```scala
-procesarMensaje("scala", 5, xor)                        // ✓ compila: (Char, Int) => Char
+procesarMensaje("scala", 5, xor)                        // compila: (Char, Int) => Char
  
 val malo: (String, Int) => String = (s, k) => s * k
-procesarMensaje("scala", 5, malo)                       // ✗ error de compilación: tipo incorrecto
+procesarMensaje("scala", 5, malo)                       // error de compilación: tipo incorrecto
  
-procesarMensaje("scala", 5, (c: Char) => c)             // ✗ error: le falta el parámetro Int
+procesarMensaje("scala", 5, (c: Char) => c)             // error: le falta el parámetro Int
  
-procesarMensaje("scala", 5, (c, k) => c ^ k)            // ✗ error: devuelve Int, no Char
-procesarMensaje("scala", 5, (c, k) => (c ^ k).toChar)   // ✓ compila
+procesarMensaje("scala", 5, (c, k) => c ^ k)            // error: devuelve Int, no Char
 ```
  
 Ventajas:
@@ -369,7 +314,6 @@ Ventajas:
 - **Detecta errores en compilación**, no cuando el programa ya está corriendo.
 - Sirve como **documentación**: con solo ver la firma se sabe qué función se espera.
 - **Inferencia de tipos**: en `(c, k) => ...` no hay que escribir los tipos, Scala sabe que `c` es `Char` y `k` es `Int`.
-- Garantiza que cualquier nueva estrategia de cifrado sea **compatible** con el motor.
 ---
  
 ## Conclusiones
@@ -385,5 +329,4 @@ Ventajas:
  
 - Scala Documentation. *Higher-Order Functions*. https://docs.scala-lang.org/tour/higher-order-functions.html
 - Chiusano, P., & Bjarnason, R. (2014). *Functional Programming in Scala*. Manning Publications.
-- 
- 
+- Herramientas de IA utilizadas: Claude (Anthropic), apoyo en la estructura del README y profundización sobre el manejo de excepciones en Scala
